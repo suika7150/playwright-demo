@@ -3,10 +3,11 @@ import pytest
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
 
-load_dotenv()
-API_BASE_URL = os.getenv(
-       "API_BASE_URL",
-)
+load_dotenv() # 載入 .env 檔案中的環境變數
+API_BASE_URL = os.getenv("API_BASE_URL")
+
+if not API_BASE_URL:
+    raise ValueError("找不到 API_BASE_URL，請檢查 .env 或 GitLab CI Variables 設定")
 
 @pytest.fixture(scope="module")
 def api_context():
@@ -70,6 +71,7 @@ def test_delete(api_context):
         print("DELETE 刪除成功，狀態碼：", res_delete.status)
 
 # 反向測試：查詢不存在的文章，確認 API 正確回傳 404
+@pytest.mark.negative # 標記這個測試為負向測試
 @pytest.mark.parametrize("post_id", [0, 9999, 10000])
 def test_get_missing(api_context, post_id):
         # 預期使用一個不存在的文章 ID 發送 GET 請求

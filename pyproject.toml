@@ -13,3 +13,9 @@ dev = [
     "pytest>=9.2.0",
     "python-dotenv>=1.2.4",
 ]
+
+# 註冊 negative 測試標記，供分類與篩選使用，@pytest.mark.negative
+[tool.pytest.ini_options]
+markers = [
+    "negative: 驗證錯誤或無效輸入的測試",
+]
