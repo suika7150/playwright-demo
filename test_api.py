@@ -1,5 +1,12 @@
+import os
 import pytest
+from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
+
+load_dotenv()
+API_BASE_URL = os.getenv(
+       "API_BASE_URL",
+)
 
 @pytest.fixture(scope="module")
 def api_context():
@@ -7,7 +14,7 @@ def api_context():
     with sync_playwright() as p:
         # 建立 API 請求上下文
         request_context = p.request.new_context(
-            base_url="https://jsonplaceholder.typicode.com"
+            base_url=API_BASE_URL
         )
         # yield 會把建立好的連線交給下面的測試函式使用
         yield request_context
@@ -16,10 +23,13 @@ def api_context():
 
 # GET 請求（查詢資料）
 def test_get(api_context):
-        res = api_context.get("/posts/1")
-        assert res.status == 200
-        assert res.json()["id"] == 1
+        res = api_context.get("/posts/2")
         data_get = res.json()
+        assert res.status == 200
+        assert data_get["id"] == 2
+        assert isinstance(data_get["title"], str)
+        assert isinstance(data_get["body"], str)
+        assert isinstance(data_get["userId"], int)
         print("GET 查詢成功，回傳內容：", data_get)
 
 # POST 請求（新增資料）
@@ -52,11 +62,17 @@ def test_updated(api_context):
         assert data_put["title"] == "更新後的標題"
         print("PUT 修改成功，回傳內容：", data_put)
 
- # DELETE 請求（刪除資料）
+# DELETE 請求（刪除資料）
 def test_delete(api_context):
         res_delete = api_context.delete("/posts/1")
         # 刪除成功通常回傳 200 (OK) 或 204 (No Content)
         assert res_delete.status in [200, 204]
         print("DELETE 刪除成功，狀態碼：", res_delete.status)
-            
-        
+
+# 反向測試：查詢不存在的文章，確認 API 正確回傳 404
+@pytest.mark.parametrize("post_id", [0, 9999, 10000])
+def test_get_missing(api_context, post_id):
+        # 預期使用一個不存在的文章 ID 發送 GET 請求
+        response = api_context.get(f"/posts/{post_id}")
+        # 預期找不到文章回應404
+        assert response.status == 404

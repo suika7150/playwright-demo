@@ -1,4 +1,4 @@
-# Python-generated files
+# Python files
 __pycache__/
 *.py[oc]
 build/
@@ -6,5 +6,8 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
+# 虛擬環境
 .venv
+
+# 本機環境設定
+.env
