@@ -12,6 +12,7 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
     "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
 ]
 
 # 註冊 negative 測試標記，供分類與篩選使用，@pytest.mark.negative

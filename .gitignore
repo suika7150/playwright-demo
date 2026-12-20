@@ -11,3 +11,6 @@ wheels/
 
 # 本機環境設定
 .env
+
+# 測試報告
+report.xml

@@ -1,24 +1,24 @@
 # 指定 CI 使用的環境：一個已經裝好 Python 3.12 的 Docker 容器
 image: python:3.12
 
-# 定義流程有哪些階段，這裡只有一個「test」階段
+# 有 test 和 report 兩個階段
 stages:
   - test
+  - report
 
 # 這是一個 job，名稱 api-test
 api-test:
   # 這個 job 屬於上面定義的 test 階段
   stage: test
 
-  # 正式跑測試之前先做的準備：安裝需要的套件
+  # 安裝需要的套件
   before_script:
-    - pip install pytest playwright python-dotenv
+    - pip install uv
+    - uv sync --locked
 
-  # 真正要執行的指令：跑 pytest
-  # -s 顯示 print 的內容，-v 顯示每個測試的詳細結果
   # --junitxml 會產生測試報告檔，給 GitLab 顯示用
   script:
-    - pytest -sv --junitxml=report.xml
+    - uv run pytest -sv --junitxml=report.xml
 
   # 把跑完的結果保存下來
   artifacts:
@@ -27,3 +27,13 @@ api-test:
     reports:
       # 告訴 GitLab 這是測試報告，會顯示在 pipeline 的 Tests 分頁
       junit: report.xml
+
+# test 階段失敗時才會執行
+create-issue-on-failure:
+  stage: report
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: on_failure
+  script:
+    - pip install requests python-dotenv
+    - python scripts/create_issue.py --title "[$CI_PROJECT_NAME] CI 測試失敗" --body "pipeline 連結 $CI_PIPELINE_URL，commit $CI_COMMIT_SHORT_SHA"
