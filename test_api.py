@@ -26,7 +26,7 @@ def api_context():
 def test_get(api_context):
         res = api_context.get("/posts/2")
         data_get = res.json()
-        assert res.status == 404
+        assert res.status == 200
         assert data_get["id"] == 2
         assert isinstance(data_get["title"], str)
         assert isinstance(data_get["body"], str)
