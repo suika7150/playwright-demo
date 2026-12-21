@@ -1,14 +1,25 @@
 # Playwright API 測試練習
 
-這是用來練習 pytest、Playwright API 測試與 GitLab CI 的專案。
+本專案用於練習 Playwright、pytest、GitLab CI 與 Gemini AI 整合。
+
+## 專案結構說明
+
+- `tests/api/` 保存 API 測試。
+- `tests/ui/` 保存 UI 錄製腳本。
+- `tests/conftest.py` 提供共用 fixture。
+- `scripts/` 保存 Gemini 摘要與 GitHub 開單程式。
+- `AGENTS.md` 記錄 AI Agent 的專案規範。
 
 ## 使用工具
 
 - Python 3.12+
 - Playwright：透過 `APIRequestContext` 發送 API 請求
-- pytest：執行測試、管理 fixture、參數化測試與測試標記
+- pytest：執行測試、管理 fixture 與參數化測試
+- uv：管理依賴與鎖定套件版本
 - python-dotenv：在本機載入 `.env` 設定
 - GitLab CI：自動執行測試並產生 JUnit 報告
+- GitHub Issues：追蹤 CI 測試失敗
+- Gemini AI：摘要 CI 測試失敗原因
 
 ## 測試內容
 
@@ -24,18 +35,101 @@
 
 ## 安裝
 
-uv sync --dev
+在專案根目錄執行
 
-## 環境設定
+```powershell
+uv sync --locked --dev
+```
 
-API_BASE_URL
+## 本機環境設定
+
+在專案根目錄建立 `.env`，加入
+
+```dotenv
+API_BASE_URL=https://jsonplaceholder.typicode.com
+```
 
 ## 執行全部測試
 
-pytest -sv
+```powershell
+uv run pytest -sv
+```
 
 ## 只執行反向測試
 
-pytest -sv -m negative
+```powershell
+uv run pytest -sv -m negative
+```
 
 `-s` 會顯示測試中的 `print` 輸出，`-v` 會列出各個測試案例。你目前的程式有 `print`，所以用 `-sv` 看得到那些訊息。
+
+只查看 pytest 收集到的測試
+
+```powershell
+uv run pytest --collect-only -q
+```
+
+產生本機 JUnit 報告
+
+```powershell
+uv run pytest --junitxml=report.xml
+```
+
+## GitLab CI 流程
+
+GitLab CI 包含 `test` 與 `report` 兩個階段。
+
+```text
+本機 Git Push
+      │
+      ├── GitHub
+      │
+      └── GitLab
+      │
+      ▼
+執行 API 自動化測試
+      │
+      ▼
+產生 JUnit 測試報告
+      │
+      ├── 測試成功
+      │      └── Pipeline 通過
+      │
+      └── 測試失敗
+             │
+             ├── 非預設分支
+             │      └── 跳過自動開單
+             │
+             └── 預設分支 (main)
+                    │
+                    ▼
+              讀取失敗報告
+                    │
+                    ▼
+              Gemini AI 摘要
+                    │
+                    ▼
+              建立 GitHub Issue
+```
+
+### 失敗處理
+
+- Gemini 摘要成功時，Issue 會包含 AI 摘要。
+- Gemini 摘要失敗時，程式仍會使用測試失敗資訊嘗試建立 Issue。
+- 若測試報告不存在，Issue 會提示查看 Pipeline 日誌。
+- 自動開單僅在預設分支的 Pipeline 失敗時執行。
+
+## GitLab CI/CD Variables
+
+在 GitLab 專案的 Settings → CI/CD → Variables 設定以下變數。
+
+| 變數             | 用途                                         |
+| ---------------- | -------------------------------------------- |
+| `API_BASE_URL`   | API 測試網址                                 |
+| `GEMINI_API_KEY` | 呼叫 Gemini API                              |
+| `GITHUB_TOKEN`   | 授權建立 GitHub Issue                        |
+| `GITHUB_REPO`    | GitHub repository，格式為 `owner/repository` |
+
+API 金鑰與 Token 應使用 GitLab 的遮罩變數，請勿寫入程式碼。
+
+## UI 測試

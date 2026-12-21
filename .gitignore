@@ -13,4 +13,5 @@ wheels/
 .env
 
 # 測試報告
+reports/
 report.xml
