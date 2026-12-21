@@ -15,8 +15,12 @@ dev = [
     "requests>=2.34.2",
 ]
 
-# 註冊 negative 測試標記，供分類與篩選使用，@pytest.mark.negative
 [tool.pytest.ini_options]
+
+# 設定 pytest 的預設參數，自動產生 JUnit XML 報告
+addopts = "--junitxml=reports/junit.xml"
+
+# 註冊 pytest 測試標記，供測試分類與篩選使用
 markers = [
     "negative: 驗證錯誤或無效輸入的測試",
 ]

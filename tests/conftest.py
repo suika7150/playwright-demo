@@ -3,11 +3,6 @@ import pytest
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
 
-
-
-
-
-
 @pytest.fixture(scope="module")
 def api_context():
     load_dotenv() # 載入 .env 檔案中的環境變數

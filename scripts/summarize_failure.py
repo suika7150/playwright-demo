@@ -5,8 +5,8 @@ from google import genai
 
 load_dotenv()
 
-REPORT = "report.xml"
-OUTPUT = "issue_body.md"
+REPORT = "reports/junit.xml"
+OUTPUT = "reports/issue_body.md"
 MAX_CHARS = 3000 # 送給 AI 的內容上限
 
 def collect_failures(path):

@@ -56,3 +56,6 @@ def test_get_missing(api_context, post_id):
     response = api_context.get(f"/posts/{post_id}")
     # 預期找不到文章回應404
     assert response.status == 404
+
+def test_ci_failure_check():
+    assert False, "驗證 CI 自動開單流程"
