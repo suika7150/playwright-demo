@@ -35,8 +35,6 @@ api-test:
 create-issue-on-failure:
   stage: report
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev_Lucas"'
-      when: on_failure
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: on_failure
   script:
