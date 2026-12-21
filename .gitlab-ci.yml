@@ -24,16 +24,22 @@ api-test:
   artifacts:
     # 不管測試成功或失敗，都保存報告
     when: always
+    # 讓後面的 job 也能讀到 report.xml
+    paths:
+      - report.xml
     reports:
       # 告訴 GitLab 這是測試報告，會顯示在 pipeline 的 Tests 分頁
       junit: report.xml
 
-# test 階段失敗時才會執行
+# test 階段失敗時才會執行：整理失敗資訊、請 AI 摘要，再開 issue
 create-issue-on-failure:
   stage: report
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: on_failure
   script:
-    - pip install requests python-dotenv
-    - python scripts/create_issue.py --title "[$CI_PROJECT_NAME] CI 測試失敗" --body "pipeline 連結 $CI_PIPELINE_URL，commit $CI_COMMIT_SHORT_SHA"
+    - pip install requests python-dotenv google-genai
+    # 讀 report.xml，產生 issue_body.md（含 AI 摘要）
+    - python scripts/summarize_failure.py
+    # 用 issue_body.md 當 issue 內容
+    - python scripts/create_issue.py --title "[$CI_PROJECT_NAME] CI 測試失敗" --body-file issue_body.md
