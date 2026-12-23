@@ -18,13 +18,13 @@ api-test:
 
   # --junitxml 會產生測試報告檔，給 GitLab 顯示用
   script:
-    - uv run pytest -sv --junitxml=reports/junit.xml
+    - uv run pytest -sv
 
   # 把跑完的結果保存下來
   artifacts:
     # 不管測試成功或失敗，都保存報告
     when: always
-    # 讓後面的 job 也能讀到 report.xml
+    # 讓後面的 job 也能讀到 reports/junit.xml
     paths:
       - reports/junit.xml
     reports:
@@ -37,9 +37,13 @@ create-issue-on-failure:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: on_failure
+
+  before_script:
+    - pip install uv
+    - uv sync --locked
+
   script:
-    - pip install requests python-dotenv google-genai
     # 讀 reports/junit.xml，產生 issue_body.md（含 AI 摘要）
-    - python scripts/summarize_failure.py
+    - uv run python scripts/summarize_failure.py
     # 用 issue_body.md 當 issue 內容
-    - python scripts/create_issue.py --title "[$CI_PROJECT_NAME] CI 測試失敗" --body-file reports/issue_body.md
+    - uv run python scripts/create_issue.py --title "[$CI_PROJECT_NAME] CI 測試失敗" --body-file reports/issue_body.md

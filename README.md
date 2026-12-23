@@ -7,8 +7,21 @@
 - `tests/api/` 保存 API 測試。
 - `tests/ui/` 保存 UI 錄製腳本。
 - `tests/conftest.py` 提供共用 fixture。
-- `scripts/` 保存 Gemini 摘要與 GitHub 開單程式。
+- `scripts/` 保存 Gemini 整合、測試計畫產生與 GitHub 開單程式。
+- `docs/requirements/` 保存功能需求文件。
+- `docs/test-plans/` 保存測試計畫。
+- `docs/test-cases/` 保存測試案例文件。
+- `reports/` 保存執行測試與產生 Issue 時的報告。
 - `AGENTS.md` 記錄 AI Agent 的專案規範。
+
+## 自動化腳本
+
+| 檔案                    | 用途                          |
+| ----------------------- | ----------------------------- |
+| `gemini_client.py`      | 共用 Gemini API 呼叫功能      |
+| `generate_test_plan.py` | 根據需求產生測試計畫          |
+| `summarize_failure.py`  | 解析 JUnit 報告並產生失敗摘要 |
+| `create_issue.py`       | 建立 GitHub Issue             |
 
 ## 使用工具
 
@@ -19,7 +32,9 @@
 - python-dotenv：在本機載入 `.env` 設定
 - GitLab CI：自動執行測試並產生 JUnit 報告
 - GitHub Issues：追蹤 CI 測試失敗
-- Gemini AI：摘要 CI 測試失敗原因
+- Gemini AI：產生測試計畫草稿與 CI 測試失敗摘要
+- Google Gen AI SDK：呼叫 Gemini API
+- pypandoc-binary：將 Markdown 測試計畫轉換為 Word
 
 ## 測試內容
 
@@ -47,6 +62,9 @@ uv sync --locked --dev
 
 ```dotenv
 API_BASE_URL=https://jsonplaceholder.typicode.com
+GEMINI_API_KEY
+GITHUB_TOKEN
+GITHUB_REPO
 ```
 
 ## 執行全部測試
@@ -72,7 +90,13 @@ uv run pytest --collect-only -q
 產生本機 JUnit 報告
 
 ```powershell
-uv run pytest --junitxml=report.xml
+uv run pytest --junitxml=reports/junit.xml
+```
+
+也可使用 pytest 已設定自動產生 JUnit XML 報告。
+
+```powershell
+uv run pytest
 ```
 
 ## GitLab CI 流程
@@ -133,3 +157,41 @@ GitLab CI 包含 `test` 與 `report` 兩個階段。
 API 金鑰與 Token 應使用 GitLab 的遮罩變數，請勿寫入程式碼。
 
 ## UI 測試
+
+## Gemini 測試計畫產生
+
+本專案可讀取需求文件，透過 Gemini 產生測試計畫草稿，
+並儲存為 Markdown 與 Word 格式。
+
+執行前請設定 `GEMINI_API_KEY`。
+
+```powershell
+uv run python .\scripts\generate_test_plan.py
+```
+
+### 輸入文件
+
+`docs/requirements/posts-requirements.md`
+
+### 輸出文件
+
+- `docs/test-plans/posts-test-plan.md`
+- `docs/test-plans/posts-test-plan.docx`
+
+### 產生流程
+
+```text
+需求文件
+    │
+    ▼
+Gemini 產生測試計畫
+    │
+    ▼
+儲存 Markdown
+    │
+    ▼
+轉換 Word
+    │
+    ▼
+人工審查
+```
