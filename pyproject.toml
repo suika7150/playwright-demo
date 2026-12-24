@@ -13,6 +13,7 @@ dev = [
     "google-genai>=3.12.0",
     "pypandoc-binary>=1.17",
     "pytest>=9.2.0",
+    "pytest-playwright>=0.10.0",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
 ]
@@ -25,4 +26,5 @@ addopts = "--junitxml=reports/junit.xml"
 # 註冊 pytest 測試標記，供測試分類與篩選使用
 markers = [
     "negative: 驗證錯誤或無效輸入的測試",
+    "ui: UI 自動化測試",
 ]

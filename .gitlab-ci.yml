@@ -6,7 +6,7 @@ stages:
   - test
   - report
 
-# 這是一個 job，名稱 api-test
+# API 自動化測試
 api-test:
   # 這個 job 屬於上面定義的 test 階段
   stage: test
@@ -16,20 +16,40 @@ api-test:
     - pip install uv
     - uv sync --locked
 
-  # --junitxml 會產生測試報告檔，給 GitLab 顯示用
+  # # 排除 UI 測試並產生 API 報告
   script:
-    - uv run pytest -sv
+    - uv run pytest -sv -m "not ui" --junitxml=reports/api-junit.xml
 
   # 把跑完的結果保存下來
   artifacts:
     # 不管測試成功或失敗，都保存報告
     when: always
-    # 讓後面的 job 也能讀到 reports/junit.xml
+    # 讓後面的 Job 讀取 API 測試報告
     paths:
-      - reports/junit.xml
+      - reports/api-junit.xml
     reports:
       # 告訴 GitLab 這是測試報告，會顯示在 pipeline 的 Tests 分頁
-      junit: reports/junit.xml
+      junit: reports/api-junit.xml
+
+# UI 自動化測試
+ui-test:
+  stage: test
+
+  before_script:
+    - pip install uv
+    - uv sync --locked
+    - uv run playwright install --with-deps chromium
+
+  script:
+    # 只執行 UI 測試
+    - uv run pytest -sv -m ui --browser chromium --junitxml=reports/ui-junit.xml
+
+  artifacts:
+    when: always
+    paths:
+      - reports/ui-junit.xml
+    reports:
+      junit: reports/ui-junit.xml
 
 # test 階段失敗時才會執行：整理失敗資訊、請 AI 摘要，再開 issue
 create-issue-on-failure:
@@ -43,7 +63,7 @@ create-issue-on-failure:
     - uv sync --locked
 
   script:
-    # 讀 reports/junit.xml，產生 issue_body.md（含 AI 摘要）
+    # 讀取 API 與 UI 測試報告，產生 issue_body.md
     - uv run python scripts/summarize_failure.py
     # 用 issue_body.md 當 issue 內容
     - uv run python scripts/create_issue.py --title "[$CI_PROJECT_NAME] CI 測試失敗" --body-file reports/issue_body.md

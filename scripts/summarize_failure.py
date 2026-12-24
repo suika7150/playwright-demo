@@ -6,8 +6,12 @@ from gemini_client import generate_text
 # 取得專案根目錄
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# 定義測試報告與 Issue 內容的路徑
-REPORT = PROJECT_ROOT / "reports" / "junit.xml"
+# 定義 API 與 UI 測試報告路徑
+REPORTS = [
+    PROJECT_ROOT / "reports" / "api-junit.xml",
+    PROJECT_ROOT / "reports" / "ui-junit.xml",
+]
+# 定義 Issue 內容輸出路徑
 OUTPUT = PROJECT_ROOT / "reports" / "issue_body.md"
 
 # 限制送給 AI 的失敗資訊長度
@@ -46,8 +50,13 @@ def ask_gemini(failure_text: str) -> str:
     return generate_text(prompt)
 
 def main():
-    # 收集失敗案例並限制長度
-    failures = collect_failures(REPORT)
+    # 收集 API 與 UI 報告中的失敗案例
+    failures = []
+
+    for report in REPORTS:
+        failures.extend(collect_failures(report))
+
+    # 限制送給 Gemini 的內容長度
     failure_text = "\n".join(failures)[:MAX_CHARS]
 
     # 加入 GitLab Pipeline 資訊
@@ -56,6 +65,15 @@ def main():
         f"- commit：{os.getenv('CI_COMMIT_SHORT_SHA', '')}",
         "",
     ]
+
+    # 記錄未產生的測試報告
+    for report in REPORTS:
+        if not report.exists():
+            lines.append(
+                f"- 缺少報告：{report.name}，請查看 Pipeline 日誌。"
+            )
+
+    lines.append("")
 
     if failures:
         lines += ["## 失敗的測試", failure_text, ""]

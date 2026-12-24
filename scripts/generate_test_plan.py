@@ -47,7 +47,7 @@ def main():
     OUTPUT_FILE.write_text(test_plan, encoding="utf-8")
     print(f"Markdown 測試計畫已儲存至 {OUTPUT_FILE}")
     
-    # 將 Markdown 測試計畫轉成 Word
+    # 將測試計畫 md 檔轉成 Word
     word_file = OUTPUT_FILE.with_suffix(".docx")
     pypandoc.convert_file(
         str(OUTPUT_FILE),
