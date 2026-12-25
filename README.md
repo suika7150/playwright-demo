@@ -31,6 +31,18 @@
 
 ## 安裝與環境設定
 
+### 安裝 uv
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+確認 uv 已安裝版本
+
+```powershell
+uv --version
+```
+
 ### 安裝依賴
 
 在專案根目錄執行
